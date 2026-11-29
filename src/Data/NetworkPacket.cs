@@ -26,7 +26,7 @@ public class NetworkPacket {
     }
 
     public NetworkPacket() {
-        data = new byte[0];
+        data = Array.Empty<byte>();
     }
 
     public NetworkPacket(NetworkData data, bool compressed = false) {

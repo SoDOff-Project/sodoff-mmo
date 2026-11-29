@@ -10,7 +10,7 @@ internal class SocketBuffer {
     Status status = Status.Header;
     byte header;
     ushort length;
-    byte[] value = new byte[0];
+    byte[] value = Array.Empty<byte>();
     public void Write(byte[] buffer, int length) {
         data.WriteChunk(buffer, 0, length);
     }

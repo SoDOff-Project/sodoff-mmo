@@ -11,7 +11,7 @@ public class NetworkData {
     }
 
     public NetworkData() {
-        data = new byte[0];
+        data = Array.Empty<byte>();
     } 
 
     public NetworkData(byte[] data) {
