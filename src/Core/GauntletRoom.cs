@@ -3,6 +3,9 @@ using sodoffmmo.Data;
 
 namespace sodoffmmo.Core;
 public class GauntletRoom : Room {
+    // visitor would break the game for players who are already in it
+    public override bool CanVisit => false;
+
     static object NextRoomLock = new object();
     static GauntletRoom? NextRoom = null;
 

@@ -1,4 +1,5 @@
 ﻿using sodoffmmo.Data;
+using sodoffmmo.Management;
 using System;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
@@ -18,6 +19,8 @@ public class Client {
     SocketBuffer socketBuffer = new();
     private volatile bool scheduledDisconnect = false;
     private readonly object clientLock = new();
+    private Task locationReport = Task.CompletedTask;
+    private bool locationReported = false;
 
     public Client(Socket clientSocket) {
         socket = clientSocket;
@@ -71,7 +74,25 @@ public class Client {
                 Send(Room.SubscribeRoom());
                 if (Room.Name != "LIMBO") UpdatePlayerUserVariables(); // do not update user vars if room is limbo
             }
+
+            // room was changed, so visitors need the new location
+            ReportLocation();
         }
+    }
+
+    // tells the API server where this player is, or that player can't be visited anymore
+    private void ReportLocation() {
+        bool canVisit = Room != null && Room.CanVisit && !string.IsNullOrEmpty(PlayerData.ZoneName);
+        // nothing to report: no location to remove, no API server or client without valid token
+        if ((!canVisit && !locationReported) || string.IsNullOrEmpty(Configuration.ServerConfiguration.ApiUrl) || !Guid.TryParse(PlayerData.UNToken, out _))
+            return;
+        locationReported = canVisit;
+
+        // send in background, but keep the order
+        string token = PlayerData.UNToken;
+        string? zone = canVisit ? PlayerData.ZoneName : null;
+        int? roomId = canVisit ? Room!.Id : null;
+        locationReport = locationReport.ContinueWith(_ => LocationReporter.Report(ClientID, token, zone, roomId)).Unwrap();
     }
 
     private void UpdatePlayerUserVariables() {

@@ -30,6 +30,8 @@ public class Server {
         listener.Bind(new IPEndPoint(ipAddress, port));
 
         SpecialRoom.CreateRooms();
+        // runs in background as long as the server
+        _ = Task.Run(EventPoller.Run);
 
         await Listen(listener);
     }

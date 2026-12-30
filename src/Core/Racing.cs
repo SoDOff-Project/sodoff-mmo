@@ -13,6 +13,9 @@ public enum RacingPlayerState {
 }
 
 public class RacingRoom : Room {
+    // visitor would break the race for players who are already in it
+    public override bool CanVisit => false;
+
     static Random random = new Random();
 
     public static RacingRoom Get() {

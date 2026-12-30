@@ -17,6 +17,7 @@ public class Room {
     public bool IsRemoved { get; private set; } = false;
 
     public bool AllowChatOverride { get; set; } = false;
+    public virtual bool CanVisit => Name != "LIMBO"; // can be joined by JU command
     public NetworkArray RoomVariables = new();
 
     public Room(string? name, string? group = null, bool autoRemove = false) {
